@@ -28,6 +28,7 @@ class CyberGauntlets : UpgradeableWeapon {
 		upgrades[2] = "CGUpgradeB1";
 		upgrades[3] = "CGUpgradeB2";
 		upgrades[4] = "CGUpgradeDuo";
+		spriteRLoffs = 256;
 	}
 
 	override void AttachToOwner(Actor other) {
@@ -106,7 +107,7 @@ class CyberGauntlets : UpgradeableWeapon {
 				return;
 
 		owner.GiveInventory("BloodArmor", amount);
-    }
+	}
 
 	int GetEnergyState() {
 
@@ -142,19 +143,22 @@ class CyberGauntlets : UpgradeableWeapon {
 			CYBG A 0; // Sprite caching
 			CYB2 A 0;
 			CYB3 A 0;
+		discovery:
+			//CYBS ABCDEFGHIJKLMNOPQRSTUVWXYZ 8;
 		ready:
-			//CYB2 ABCDEFGHIJKLMNOPQRSTUVWXYZ 8;
 			TNT1 A 0;
 		ready2:
 			#### A 0 A_UpdateSprite();
 			#### A 1 A_WeaponReady;
 			loop;
 		deselect:
-			#### A 1 A_Lower(12);
-			loop;
+			#### A 1 A_Lower2(18);
+			wait;
 		select:
+			TNT1 A 0 A_Discovery();
 			TNT1 A 0 A_UpdateSprite();
-			#### A 1 A_Raise(12);
+			#### A 0 A_SetRaiseZeroPos();
+			#### A 1 A_Raise2(18);
 			wait;
 		fire:
 			#### ABC 4;

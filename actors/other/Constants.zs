@@ -1,2 +1,4 @@
 const ENERGY_TICRATE = 1;
 const ENERGY_WAITSEC = 5;
+const HEAT_TICRATE = 8;
+const HEAT_WAITSEC = 0;

@@ -18,6 +18,31 @@ Please contact me if you find any error in this list.
 
     General (All)
     Author: Main Author
+	Weapon textures: Used resources: (Most textures are from Blendkit repository)
+		F.Z. Studio:
+			Silver cobal metal.
+		KID:
+			Matte Black Plastic.
+		Dennis Hafemann:
+			Rotten Human Skin.
+		ydd 3D:
+			Scratched Glass.
+			Red crystal glass.
+			Metal.
+			Silver steel.
+			Black steel.
+			Red matte metal.
+			Plastic black material.
+			Brass.
+			Dark wood.
+		DJ Solana:
+			Uranium Glass.
+		Vaishakh Vinod:
+			Engraved Armor Black Steel.
+		Textures Can:
+			Woven Brushed Steel.
+		Soran Mohammadi:
+			Gold.
 
 *** Software used:
     Fedora Linux OS, UZDoom, Slade, Blender

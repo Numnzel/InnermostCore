@@ -1,1 +1,2 @@
 #include "actors/weapons/CyberGauntlets.gl"
+#include "actors/weapons/CeremonyShotgun.gl"
