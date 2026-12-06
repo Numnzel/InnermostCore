@@ -9,8 +9,8 @@ class Harpoon : Actor {
 	const DECCEL_MIN = 0.4; // min speed multiplier
 	const LODGED_TIME = 4; // seconds
 	const RIP_TICS = 5;
-	const PUSH_FORCE = 15;
-	const PUSH_VFORCE = 8;
+	const PUSH_FORCE = 10;
+	const PUSH_VFORCE = 6;
 	const HARPOON_DMG = 8;
 	const DMG1_MAX_MULT = 4;
 	const DMG1_MULT = 2;
@@ -147,8 +147,9 @@ class Harpoon : Actor {
 			if (victim.bBOSS || victim.bDONTTHRUST)
 				return;
 
-			int dirforce = towards ? -force : force;
 			Vector3 direction = target.Vec3To(victim).Unit();
+			int dirforce = towards ? -force : force;
+			dirforce *= 400.0 / max(200, victim.mass);
 
 			// Push horizontally:
 			victim.vel.xy += direction.xy * dirforce;
@@ -168,7 +169,7 @@ class Harpoon : Actor {
 			return false;
 
 		if (ripTimer == RIP_TICS) // deal damage only one time, at the first instance of trying to lodge
-			HarpoonDamage(victim);
+			HarpoonDamage(victim, 2.0);
 
 		if (victim.health <= 0 || --ripTimer > 0) // if victim died, stop trying to lodge and continue
 			return false;
@@ -231,11 +232,11 @@ class Harpoon : Actor {
 		playerPos = (target.pos.x, target.pos.y, target.pos.z + (target.height / 2.0) + LAUNCH_ZOFFS);
 	}
 
-	void HarpoonDamage(actor victim) {
+	void HarpoonDamage(actor victim, double mult = 1.0) {
 
 		if (!victim || !target) return;
 
-		victim.DamageMobj(self, target, DMG1_MULT * random(HARPOON_DMG, HARPOON_DMG * DMG1_MAX_MULT), 'Normal', DMG_THRUSTLESS);
+		victim.DamageMobj(self, target, mult * DMG1_MULT * random(HARPOON_DMG, HARPOON_DMG * DMG1_MAX_MULT), 'Normal', DMG_THRUSTLESS);
 		AlertVictim(victim);
 	}
 

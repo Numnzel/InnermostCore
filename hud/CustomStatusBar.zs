@@ -14,8 +14,11 @@ class CustomStatusBar : DoomStatusBar {
 
 		if (weapon && ammo && weapon is "CeremonyShotgun") {
 
-			DrawInventoryIcon(ammo, (-14, -44), DI_ITEM_OFFSETS);
-			DrawString(mHUDFont, FormatNumber(ammo.Amount, 3), (-30, -60), DI_TEXT_ALIGN_RIGHT);
+			if (CPlayer.mo.FindInventory("CSUpgradeB2")) {
+
+				DrawInventoryIcon(ammo, (-14, -44), DI_ITEM_OFFSETS);
+				DrawString(mHUDFont, FormatNumber(ammo.Amount, 3), (-30, -60), DI_TEXT_ALIGN_RIGHT);
+			}
 		}
 	}
 }

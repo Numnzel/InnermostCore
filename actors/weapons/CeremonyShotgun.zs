@@ -2,11 +2,11 @@ class CeremonyShotgun : UpgradeableWeapon {
 
 	const MAIN_AMMO = "Shell";
 	const MAIN_AMMO_USE = 2;
+	const MAIN_AMMO_USE2 = 1;
 	const MAIN_AMMO_GIVE = 10;
 	const ALT_AMMO = "CSHeat";
 	const ALT_AMMO_CONTROLLER = "WRCCSHeat";
 	const ALT_AMMO_USE = 250;
-	const ALT_AMMO_USE2 = 20;
 	const ALT_AMMO_GAIN = 100;
 	const ALT_PROJECTILE = "FireMeteor";
 	const ALT_GFX = "MeteorSmoke";
@@ -71,11 +71,6 @@ class CeremonyShotgun : UpgradeableWeapon {
 
 		if (!WRCE)
 			WRCE = WeaponResourceController(other.GiveInventoryType(ALT2_AMMO_CONTROLLER));
-
-		other.A_GiveInventory(upgrades[0]);
-		other.A_GiveInventory(upgrades[1]);
-		other.A_GiveInventory(upgrades[2]);
-		other.A_GiveInventory(upgrades[3]);
 
 		Super.AttachToOwner(other);
 	}
@@ -152,27 +147,30 @@ class CeremonyShotgun : UpgradeableWeapon {
 		A_AlertMonsters();
 		A_GunFlash();
 
-		if (invoker.upgradeA1 || invoker.upgradeB1)
-			invoker.WRCH.AddAmount(ALT_AMMO_GAIN, false);
-
-		if (invoker.upgradeB1 && invoker.WRCH.CheckAmount(ALT_AMMO_USE)) {
-
-			invoker.WRCH.RemoveAmount(ALT_AMMO_USE, false);
-			invoker.TwinFire(ALT_PROJECTILE, ALT_DIST, ALT_XOFFS, true);
-		}
-
 		if (invoker.upgradeB2)
 			invoker.WRCE.AddAmount(ALT2_AMMO_GAIN);
+
+		if (invoker.upgradeB1) {
+
+			invoker.WRCH.AddAmount(ALT_AMMO_GAIN, false);
+
+			if (invoker.WRCH.CheckAmount(ALT_AMMO_USE)) {
+
+				invoker.WRCH.RemoveAmount(ALT_AMMO_USE, false);
+				invoker.TwinFire(ALT_PROJECTILE, ALT_DIST, ALT_XOFFS, true);
+			}
+		}
 	}
 
 	action void A_FireHarpoon() {
 
-		if (!invoker.upgradeA1 || invoker.altFireTimer > 0 || invoker.WRCH.GetAmount() < ALT_AMMO_USE2) return;
+		if (!invoker.upgradeA1 || invoker.altFireTimer > 0 || invoker.CountInv(MAIN_AMMO) < MAIN_AMMO_USE2) return;
 
 		invoker.altFireTimer = ALT3_CD * TICRATE;
 		invoker.harpoon = Harpoon(A_FireProjectile(ALT3_PROJECTILE));
-		invoker.WRCH.RemoveAmount(ALT_AMMO_USE2, false);
+		TakeInventory(MAIN_AMMO, MAIN_AMMO_USE2);
 		A_StartSound(SFX_CB_FIRE, CHAN_AUTO);
+		A_AlertMonsters();
 	}
 
 	action void A_SpawnMeteorSmoke() {
@@ -287,6 +285,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 		obituary "%o got killed by %k's Ceremony Shotgun";
 
 		+WEAPON.NOALERT;
+		+WEAPON.NOAUTOFIRE;
 	}
 
 	states {
@@ -375,6 +374,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 					A_SetCrossbowSprite();
 			}
 			#### A 0 A_ClearOverlays(OL_CB_ID, OL_CB_ID);
+			#### A 0 A_ReFire();
 			goto ready;
 		altfireOverlay:
 			TNT1 A 0 A_SetCrossbowSprite();
