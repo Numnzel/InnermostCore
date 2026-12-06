@@ -58,7 +58,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 		upgrades[2] = "CSUpgradeB1";
 		upgrades[3] = "CSUpgradeB2";
 		upgrades[4] = "CSUpgradeDuo";
-		spriteRLoffs = 256;
+		spriteRLoffs = 16;
 	}
 
 	override void AttachToOwner(Actor other) {
@@ -243,7 +243,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 	// Function to update weapon sprite frame
 	action void A_SetWeaponFrame() {
 
-		if (!invoker.upgradeA2) return;
+		if (!invoker.upgradeB2) return;
 
 		let psp = player.FindPSprite(PSP_WEAPON);
 
@@ -317,7 +317,10 @@ class CeremonyShotgun : UpgradeableWeapon {
 			goto deselect+1;
 		deselect:
 			#### A 0 A_Overlay(OL_CB_ID, "deselectOverlay");
-			#### A 1 A_Lower2(18); //A_OverlayOffset(OverlayID(), 0, 16, WOF_ADD|WOF_INTERPOLATE);
+			#### A 1 {
+				if (OverlayID() == OL_WP_ID)
+					A_Lower2(8); //A_OverlayOffset(OverlayID(), 0, 16, WOF_ADD|WOF_INTERPOLATE);
+			}
 			wait;
 		selectOverlay:
 			TNT1 A 0 A_SetCrossbowSprite();
@@ -325,8 +328,14 @@ class CeremonyShotgun : UpgradeableWeapon {
 		select:
 			TNT1 A 0 A_UpdateWeaponSprite();
 			#### A 0 A_Overlay(OL_CB_ID, "selectOverlay");
-			#### A 0 A_SetRaiseZeroPos();
-			#### A 1 A_Raise2(18);
+			#### A 0 {
+				if (OverlayID() == OL_WP_ID)
+					A_SetRaiseZeroPos();
+			}
+			#### A 1 {
+				if (OverlayID() == OL_WP_ID)
+					A_Raise2(8);
+			}
 			wait;
 		fireOverlay:
 			TNT1 A 0 A_SetCrossbowSprite();

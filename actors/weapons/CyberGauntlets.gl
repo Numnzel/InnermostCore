@@ -1,5 +1,8 @@
+brightmap sprite CYBGN0 { map "brightmaps/weapons/cyberGauntlets/CYBGN0.png" }
 brightmap sprite CYB2A0 { map "brightmaps/weapons/cyberGauntlets/CYB2A0.png" }
 brightmap sprite CYB2B0 { map "brightmaps/weapons/cyberGauntlets/CYB2B0.png" }
+brightmap sprite CYB2C0 { map "brightmaps/weapons/cyberGauntlets/CYB2C0.png" }
+brightmap sprite CYB2D0 { map "brightmaps/weapons/cyberGauntlets/CYB2D0.png" }
 brightmap sprite CYB2E0 { map "brightmaps/weapons/cyberGauntlets/CYB2E0.png" }
 brightmap sprite CYB2G0 { map "brightmaps/weapons/cyberGauntlets/CYB2G0.png" }
 brightmap sprite CYB2I0 { map "brightmaps/weapons/cyberGauntlets/CYB2I0.png" }

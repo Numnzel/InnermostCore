@@ -109,6 +109,26 @@ class UpgradeableWeapon : weapon abstract {
 		psp.SetState(player.ReadyWeapon.GetReadyState());
 	}
 
+	action void A_RaiseZeroPos() {
+
+		let player = player;
+
+		if (!player) return;
+
+		if (player.PendingWeapon != WP_NOCHANGE) {
+
+			player.mo.DropWeapon();
+			return;
+		}
+
+		if (!player.ReadyWeapon) return;
+
+		let psp = player.GetPSprite(PSP_WEAPON);
+		if (!psp) return;
+
+		psp.y += invoker.spriteRLoffs; // Set initial value offset
+	}
+
 	action void A_SetRaiseZeroPos() {
 
 		let player = player;
@@ -125,10 +145,8 @@ class UpgradeableWeapon : weapon abstract {
 
 	default {
 
-		weapon.weaponscalex 0.25;
-		weapon.weaponscaley 0.25;
-		weapon.BobRangeX 2.0;
-		weapon.BobRangeY 2.0;
+		weapon.weaponscalex 0.8;
+		weapon.weaponscaley 0.8;
 	}
 
 	states {
@@ -136,5 +154,8 @@ class UpgradeableWeapon : weapon abstract {
 		discovery:
 			TNT1 A 0;
 			goto select;
+		select:
+			TNT1 A 0;
+			stop;
 	}
 }

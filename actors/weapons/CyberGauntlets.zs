@@ -28,7 +28,7 @@ class CyberGauntlets : UpgradeableWeapon {
 		upgrades[2] = "CGUpgradeB1";
 		upgrades[3] = "CGUpgradeB2";
 		upgrades[4] = "CGUpgradeDuo";
-		spriteRLoffs = 256;
+		spriteRLoffs = 16;
 	}
 
 	override void AttachToOwner(Actor other) {
@@ -152,13 +152,13 @@ class CyberGauntlets : UpgradeableWeapon {
 			#### A 1 A_WeaponReady;
 			loop;
 		deselect:
-			#### A 1 A_Lower2(18);
+			#### A 1 A_Lower2();
 			wait;
 		select:
 			TNT1 A 0 A_Discovery();
 			TNT1 A 0 A_UpdateSprite();
 			#### A 0 A_SetRaiseZeroPos();
-			#### A 1 A_Raise2(18);
+			#### A 1 A_Raise2();
 			wait;
 		fire:
 			#### ABC 4;

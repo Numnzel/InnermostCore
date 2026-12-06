@@ -26,3 +26,14 @@ brightmap sprite CSH4L0 { map "brightmaps/weapons/ceremonyShotgun/CSH4L0.png" }
 brightmap sprite CSH4M0 { map "brightmaps/weapons/ceremonyShotgun/CSH4M0.png" }
 brightmap sprite CSH4N0 { map "brightmaps/weapons/ceremonyShotgun/CSH4N0.png" }
 brightmap sprite CSH4O0 { map "brightmaps/weapons/ceremonyShotgun/CSH4O0.png" }
+brightmap sprite CSH4P0 { map "brightmaps/weapons/ceremonyShotgun/CSH4P0.png" }
+brightmap sprite CSH4Q0 { map "brightmaps/weapons/ceremonyShotgun/CSH4Q0.png" }
+brightmap sprite CSH4R0 { map "brightmaps/weapons/ceremonyShotgun/CSH4R0.png" }
+brightmap sprite CSH4S0 { map "brightmaps/weapons/ceremonyShotgun/CSH4S0.png" }
+brightmap sprite CSH4T0 { map "brightmaps/weapons/ceremonyShotgun/CSH4T0.png" }
+brightmap sprite CSH4U0 { map "brightmaps/weapons/ceremonyShotgun/CSH4U0.png" }
+brightmap sprite CSH4V0 { map "brightmaps/weapons/ceremonyShotgun/CSH4V0.png" }
+brightmap sprite CSH4W0 { map "brightmaps/weapons/ceremonyShotgun/CSH4W0.png" }
+brightmap sprite CSH4X0 { map "brightmaps/weapons/ceremonyShotgun/CSH4X0.png" }
+brightmap sprite CSH4Y0 { map "brightmaps/weapons/ceremonyShotgun/CSH4Y0.png" }
+brightmap sprite CSH4Z0 { map "brightmaps/weapons/ceremonyShotgun/CSH4Z0.png" }
