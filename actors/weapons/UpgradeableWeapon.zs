@@ -1,5 +1,16 @@
 class UpgradeableWeapon : weapon abstract {
 
+	const OL_WP = 0;
+	const OL_WA = 1;
+	const OL_WA2 = 2;
+	const OL_WA3 = 3;
+	const OL_WA4 = 4;
+	const OL_WP_ID = 1; // Overlay ID Weapon Primary
+	const OL_WA_ID = -10; // Overlay ID Weapon Alt
+	const OL_WA2_ID = -20; // Overlay ID Weapon Alt (2)
+	const OL_WA3_ID = -30; // Overlay ID Weapon Alt (3)
+	const OL_WA4_ID = -40; // Overlay ID Weapon Alt (4)
+
 	bool upgradeA1;
 	bool upgradeA2;
 	bool upgradeB1;
@@ -20,16 +31,23 @@ class UpgradeableWeapon : weapon abstract {
 		upgradeDuo = other.CountInv(upgrades[4]);
 	}
 
-	// Function to update weapon sprite
-	action void A_SetWeaponSprite(name weaponSprite) {
+	// Function to draw alternative overlay. Typically called from weapon states.
+	action void A_DrawWeaponSprite(int overlay) {
 
 		if (!player) return;
 
-		let psp = player.FindPSprite(PSP_WEAPON);
+		PSprite psp = player.FindPSprite(overlay);
 
-		if (!psp) return;
+		if (psp)
+			psp.Sprite = GetSpriteIndex(invoker.GetWeaponSprite(overlay));
+	}
 
-		psp.Sprite = GetSpriteIndex(weaponSprite);
+	// Defines the logic by which weapon sprites are chosen. This function has to be overriden.
+	virtual name GetWeaponSprite(int overlay) {
+
+		name spr = 'TNT1';
+
+		return spr;
 	}
 
 	action state A_Discovery() {
@@ -44,7 +62,7 @@ class UpgradeableWeapon : weapon abstract {
 		return null;
 	}
 
-	action void A_Lower2(int lowerspeed = 6) {
+	action void A_LowerExt(int lowerspeed = 10) {
 
 		let player = player;
 
@@ -81,7 +99,7 @@ class UpgradeableWeapon : weapon abstract {
 		player.mo.BringUpWeapon();
 	}
 
-	action void A_Raise2(int raisespeed = 6) {
+	action void A_RaiseExt(int raisespeed = 10) {
 
 		let player = player;
 
@@ -129,20 +147,6 @@ class UpgradeableWeapon : weapon abstract {
 		psp.y += invoker.spriteRLoffs; // Set initial value offset
 	}
 
-	action void A_SetRaiseZeroPos() {
-
-		let player = player;
-
-		if (!player) return;
-
-		if (!player.ReadyWeapon) return;
-
-		let psp = player.GetPSprite(PSP_WEAPON);
-		if (!psp) return;
-
-		psp.y = WEAPONBOTTOM + invoker.spriteRLoffs;
-	}
-
 	default {
 
 		weapon.weaponscalex 0.8;
@@ -151,11 +155,33 @@ class UpgradeableWeapon : weapon abstract {
 
 	states {
 
-		discovery:
-			TNT1 A 0;
-			goto select;
+		discovery: // Use this state to put a first time animation
+			#### A 0;
+			goto select+1;
+		selectOverlay:
+			TNT1 A 1 A_DrawWeaponSprite(OL_WA_ID);
+			wait;
 		select:
-			TNT1 A 0;
-			stop;
+			TNT1 A 0 A_Discovery();
+			TNT1 A 0 A_DrawWeaponSprite(OL_WP_ID);
+			#### A 0 A_Overlay(OL_WA_ID, "selectOverlay");
+			#### A 0 A_RaiseZeroPos();
+			#### A 1 A_RaiseExt();
+			wait;
+		deselectOverlay:
+			TNT1 A 1 A_DrawWeaponSprite(OL_WA_ID);
+			wait;
+		deselect:
+			#### A 0 A_Overlay(OL_WA_ID, "deselectOverlay");
+			#### A 1 A_LowerExt();
+			wait;
+		readyOverlay:
+			TNT1 A 1 A_DrawWeaponSprite(OL_WA_ID);
+			wait;
+		ready:
+			TNT1 A 0 A_DrawWeaponSprite(OL_WP_ID);
+			#### A 0 A_Overlay(OL_WA_ID, "readyOverlay");
+			#### A 1 A_WeaponReady();
+			wait;
 	}
 }

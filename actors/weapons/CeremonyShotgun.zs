@@ -20,8 +20,6 @@ class CeremonyShotgun : UpgradeableWeapon {
 	const ALT2_PROJECTILE = "EnergyDischargeSpawner";
 	const ALT3_CD = 3; // Alternative fire (Crossbow) cooldown in seconds
 	const ALT3_PROJECTILE = "Harpoon";
-	const OL_WP_ID = 1; // Overlay ID Weapon
-	const OL_CB_ID = -10; // Overlay ID Crossbow
 	const OL_CB_ANIMF_S = 2; // Overlay Crossbow shot (opening) animation frames
 	const OL_CB_ANIMF_R = 25; // Overlay Crossbow reload (close) animation frames
 	const SFX_FIRE = "weapons/sshotf";
@@ -48,7 +46,11 @@ class CeremonyShotgun : UpgradeableWeapon {
 		'CSHT',
 		'CSH2',
 		'CSH3',
-		'CSH4'
+		'CSH4',
+		'CSH5',
+		'CSH6',
+		'CSH7',
+		'CSH8'
 	};
 
 	override void BeginPlay() {
@@ -100,44 +102,41 @@ class CeremonyShotgun : UpgradeableWeapon {
 	}
 
 	// Logic by which update the weapon sprites
-	action void A_UpdateWeaponSprite() {
+	override name GetWeaponSprite(int overlay) {
 
-		if (invoker.upgradeB2)
-			if (invoker.WRCE.CheckAmount(ALT2_AMMO_USE))
-				A_SetWeaponSprite(invoker.weaponSprites[3]);
-			else
-				A_SetWeaponSprite(invoker.weaponSprites[2]);
-		else if (invoker.upgradeB1)
-			A_SetWeaponSprite(invoker.weaponSprites[1]);
-		else
-			A_SetWeaponSprite(invoker.weaponSprites[0]);
-	}
+		name spr = "TNT1";
 
-	action void A_SetCrossbowSprite() {
+		if (overlay == OL_WA_ID) {
 
-		PSprite crossbow = Player.FindPSprite(OL_CB_ID);
+			spr = weaponSprites[4]; // Wooden support (no crossbow)
 
-		if (crossbow)
-			crossbow.Sprite = GetSpriteIndex(GetCrossbowSprite());
-	}
+			if (upgradeA1) {
 
-	action string GetCrossbowSprite() {
+				int timer = altFireTimer;
 
-		string bowsprite = "CSH5"; // Wooden support (no crossbow)
-
-		if (invoker.upgradeA1) {
-
-			int timer = invoker.altFireTimer;
-
-			if (timer == 0)
-				bowsprite = "CSH6"; // Crossbow closed (ready)
-			else if (timer < OL_CB_ANIMF_R || timer > (ALT3_CD * TICRATE) - OL_CB_ANIMF_S)
-				bowsprite = "CSH7"; // Crossbow animation
-			else
-				bowsprite = "CSH8"; // Crossbow opened (empty)
+				if (timer == 0)
+					spr = weaponSprites[5]; // Crossbow closed (ready)
+				else if (timer < OL_CB_ANIMF_R || timer > (ALT3_CD * TICRATE) - OL_CB_ANIMF_S)
+					spr = weaponSprites[6]; // Crossbow animation
+				else
+					spr = weaponSprites[7]; // Crossbow opened (empty)
+			}
 		}
 
-		return bowsprite;
+		if (overlay == OL_WP_ID) {
+
+			if (upgradeB2)
+				if (WRCE.CheckAmount(ALT2_AMMO_USE))
+					spr = weaponSprites[3];
+				else
+					spr = weaponSprites[2];
+			else if (upgradeB1)
+				spr = weaponSprites[1];
+			else
+				spr = weaponSprites[0];
+		}
+
+		return spr;
 	}
 
 	action void A_FireCeremonyShotgun() {
@@ -237,9 +236,8 @@ class CeremonyShotgun : UpgradeableWeapon {
 			WRCE.RemoveAmount(ALT2_AMMO_USE);
 	}
 
-
 	// Function to update weapon sprite frame
-	action void A_SetWeaponFrame() {
+	action void A_SetSpriteFrameCoreGFX() {
 
 		if (!invoker.upgradeB2) return;
 
@@ -257,8 +255,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 					invoker.elecFrame = random(15, 25);
 					invoker.elecSpriteFrameTimer = GFX_ELEC_TIME;
 				}
-				else
-					invoker.elecFrame = 0;
+				else invoker.elecFrame = 0;
 			}
 			else invoker.elecSpriteFrameTimer--;
 		}
@@ -298,55 +295,33 @@ class CeremonyShotgun : UpgradeableWeapon {
 			CSH6 A 0;
 			CSH7 A 0;
 			CSH8 A 0;
-		readyOverlay:
-			TNT1 A 1 A_SetCrossbowSprite();
-			wait;
 		ready:
-			TNT1 A 0 A_UpdateWeaponSprite();
-			#### A 0 A_Overlay(OL_CB_ID, "readyOverlay");
+			TNT1 A 0 A_DrawWeaponSprite(OL_WP_ID);
+			#### A 0 A_Overlay(OL_WA_ID, "readyOverlay");
 			#### A 1 {
-				A_WeaponReady();
-				A_SetWeaponFrame();
-				A_UpdateWeaponSprite();
+				A_SetSpriteFrameCoreGFX();
+				A_DrawWeaponSprite(OL_WP_ID);
 				A_SpawnMeteorSmoke();
+				A_WeaponReady();
 			}
 			wait;
-		deselectOverlay:
-			TNT1 A 0 A_SetCrossbowSprite();
-			goto deselect+1;
 		deselect:
-			#### A 0 A_Overlay(OL_CB_ID, "deselectOverlay");
-			#### A 1 {
-				if (OverlayID() == OL_WP_ID)
-					A_Lower2(8); //A_OverlayOffset(OverlayID(), 0, 16, WOF_ADD|WOF_INTERPOLATE);
-			}
-			wait;
-		selectOverlay:
-			TNT1 A 0 A_SetCrossbowSprite();
-			goto select+2;
-		select:
-			TNT1 A 0 A_UpdateWeaponSprite();
-			#### A 0 A_Overlay(OL_CB_ID, "selectOverlay");
 			#### A 0 {
-				if (OverlayID() == OL_WP_ID)
-					A_SetRaiseZeroPos();
+				if (invoker.harpoon)
+					invoker.harpoon.Unlodge();
 			}
-			#### A 1 {
-				if (OverlayID() == OL_WP_ID)
-					A_Raise2(8);
-			}
-			wait;
+			goto Super::deselect;
 		fireOverlay:
-			TNT1 A 0 A_SetCrossbowSprite();
+			TNT1 A 0 A_DrawWeaponSprite(OL_WA_ID);
 			goto fire+1;
 		fire:
-			#### A 0 A_Overlay(OL_CB_ID, "fireOverlay");
+			#### A 0 A_Overlay(OL_WA_ID, "fireOverlay");
 			#### A 3;
 			#### B 0 {
 				if (OverlayID() == OL_WP_ID)
 					A_FireCeremonyShotgun();
 			}
-			#### B 2 A_UpdateWeaponSprite();
+			#### B 2 A_DrawWeaponSprite(OL_WP_ID); // ???
 			#### C 4;
 			#### D 8 A_CheckReload;
 			#### E 3;
@@ -361,8 +336,8 @@ class CeremonyShotgun : UpgradeableWeapon {
 			}
 			#### K 3;
 			#### L 3 {
-				if (OverlayID() == OL_CB_ID)
-					A_SetCrossbowSprite();
+				if (OverlayID() == OL_WA_ID)
+					A_DrawWeaponSprite(OL_WA);
 			}
 			#### M 6 {
 				if (OverlayID() == OL_WP_ID)
@@ -370,14 +345,14 @@ class CeremonyShotgun : UpgradeableWeapon {
 			}
 			#### NO 4;
 			#### A 3 {
-				if (OverlayID() == OL_CB_ID)
-					A_SetCrossbowSprite();
+				if (OverlayID() == OL_WA_ID)
+					A_DrawWeaponSprite(OL_WA_ID);
 			}
-			#### A 0 A_ClearOverlays(OL_CB_ID, OL_CB_ID);
+			#### A 0 A_ClearOverlays(OL_WA_ID, OL_WA_ID);
 			#### A 0 A_ReFire();
 			goto ready;
 		altfireOverlay:
-			TNT1 A 0 A_SetCrossbowSprite();
+			TNT1 A 0 A_DrawWeaponSprite(OL_WA_ID);
 			goto altfire+1;
 		altfire:
 			#### A 0 {

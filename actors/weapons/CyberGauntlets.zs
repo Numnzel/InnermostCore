@@ -45,9 +45,14 @@ class CyberGauntlets : UpgradeableWeapon {
 	}
 
 	// Logic by which update the weapon sprites
-	action void A_UpdateSprite() {
+	override name GetWeaponSprite(int overlay) {
 
-		A_SetWeaponSprite(invoker.weaponSprites[invoker.GetEnergyState()]);
+		name spr = 'TNT1';
+
+		if (overlay != OL_WP_ID)
+			return spr;
+
+		return weaponSprites[GetEnergyState()];
 	}
 
 	// Melee attack logic
@@ -143,51 +148,44 @@ class CyberGauntlets : UpgradeableWeapon {
 			CYBG A 0; // Sprite caching
 			CYB2 A 0;
 			CYB3 A 0;
-		discovery:
+		//discovery:
 			//CYBS ABCDEFGHIJKLMNOPQRSTUVWXYZ 8;
 		ready:
-			TNT1 A 0;
-		ready2:
-			#### A 0 A_UpdateSprite();
-			#### A 1 A_WeaponReady;
-			loop;
-		deselect:
-			#### A 1 A_Lower2();
-			wait;
-		select:
-			TNT1 A 0 A_Discovery();
-			TNT1 A 0 A_UpdateSprite();
-			#### A 0 A_SetRaiseZeroPos();
-			#### A 1 A_Raise2();
+			TNT1 A 0 A_DrawWeaponSprite(OL_WP_ID);
+			#### A 0 A_Overlay(OL_WA_ID, "readyOverlay");
+			#### A 1 {
+				A_DrawWeaponSprite(OL_WP_ID);
+				A_WeaponReady();
+			 }
 			wait;
 		fire:
 			#### ABC 4;
 		left:
 			#### D 3; // Left melee
 			#### E 6 A_CyberGauntletsMeleeAttack();
-			#### A 0 A_UpdateSprite();
+			#### A 0 A_DrawWeaponSprite(OL_WP_ID);
 			#### D 2;
 			#### G 3;
 			#### A 2 A_ReFire("right");
-			goto ready2;
+			goto ready;
 		right:
 			#### H 3; // Right melee
 			#### I 6 A_CyberGauntletsMeleeAttack();
-			#### A 0 A_UpdateSprite();
+			#### A 0 A_DrawWeaponSprite(OL_WP_ID);
 			#### J 2;
 			#### B 3;
 			#### A 2 A_ReFire("left");
-			goto ready2;
+			goto ready;
 		altfire:
 			#### A 0 A_JumpIfInventory(AMMO2, AMMO2_USE, "altfire2");
-			goto ready2;
+			goto ready;
 		altfire2:
 			#### B 4; // Ranged
 			#### N 3;
 			#### N 5 A_CyberGauntletsRangedAttack();
-			#### A 0 A_UpdateSprite();
+			#### A 0 A_DrawWeaponSprite(OL_WP_ID);
 			#### L 8;
 			#### B 4;
-			goto ready2;
+			goto ready;
 	}
 }
