@@ -1,18 +1,16 @@
 class CyberGauntlets : UpgradeableWeapon {
 
-	const AMMO2_CONTROLLER = "WRCCGEnergy";
-	const AMMO2 = "CGEnergy";
-	const AMMO2_USE = 150;
-	const AMMO2_USE_ALT = 200;
-	const AMMO2_GEN = 50;
+	const ALT_AMMO_CONTROLLER = "WRCCGEnergy";
+	const ALT_AMMO = "CGEnergy";
+	const ALT_AMMO_USE = 150;
+	const ALT_AMMO_USE_ALT = 200;
+	const ALT_AMMO_GEN = 50;
 	const DMG1_MIN = 3;
 	const DMG1_MAX = 12;
 	const DMG1_MULT = 2;
 	const UPG_B2_VAL = 5; // Blood armor generation amount
 	const UPG_A1_VAL = 240; // Energy capacity upgrade
 	const SFX_FIRE = "*fist";
-
-	WeaponResourceController WRC;
 
 	static const name weaponSprites[] = {
 
@@ -33,15 +31,12 @@ class CyberGauntlets : UpgradeableWeapon {
 
 	override void AttachToOwner(Actor other) {
 
-		WRC = WeaponResourceController(other.FindInventory(AMMO2_CONTROLLER));
-
-		if (!WRC)
-			WRC = WeaponResourceController(other.GiveInventoryType(AMMO2_CONTROLLER));
-
 		Super.AttachToOwner(other);
 
-		if (upgradeA1 && GetAmmoCapacity(AMMO2) < UPG_A1_VAL)
-			SetAmmoCapacity(AMMO2, UPG_A1_VAL);
+		AddWeaponResourceController(ALT_AMMO_CONTROLLER);
+
+		if (upgradeA1 && GetAmmoCapacity(ALT_AMMO) < UPG_A1_VAL)
+			SetAmmoCapacity(ALT_AMMO, UPG_A1_VAL);
 	}
 
 	// Logic by which update the weapon sprites
@@ -74,12 +69,12 @@ class CyberGauntlets : UpgradeableWeapon {
 			// Melee burst upgrade
 			if (invoker.upgradeB1 && t.linetarget.health > 0 && invoker.GetEnergyState() == 2) {
 
-				dmg2 *= ((invoker.WRC.GetAmount() + AMMO2_GEN) / 100.0); // Multiplier based on energy amount
+				dmg2 *= ((invoker.wrcontrollers[0].GetAmount() + ALT_AMMO_GEN) / 100.0); // Multiplier based on energy amount
 				LineAttack(ang, meleeRange + 20.0, pitch, dmg2, 'Melee', "EnergyPuff", LAF_ISMELEEATTACK);
 
-				invoker.WRC.RemoveAmount(invoker.WRC.GetAmount());
+				invoker.wrcontrollers[0].RemoveAmount(invoker.wrcontrollers[0].GetAmount());
 			}
-			else invoker.WRC.AddAmount(AMMO2_GEN);
+			else invoker.wrcontrollers[0].AddAmount(ALT_AMMO_GEN);
 
 			// Armor generation upgrade
 			if (invoker.upgradeB2 && t.linetarget.bNOBLOOD == FALSE)
@@ -96,7 +91,7 @@ class CyberGauntlets : UpgradeableWeapon {
 	// Ranged attack logic
 	action void A_CyberGauntletsRangedAttack() {
 
-		invoker.WRC.RemoveAmount(AMMO2_USE);
+		invoker.wrcontrollers[0].RemoveAmount(ALT_AMMO_USE);
 		A_FireProjectile("Energyball");
 		A_AlertMonsters();
 	}
@@ -116,11 +111,11 @@ class CyberGauntlets : UpgradeableWeapon {
 
 	int GetEnergyState() {
 
-		int energy = WRC.GetAmount();
+		int energy = wrcontrollers[0].GetAmount();
 
-		if (energy >= AMMO2_USE_ALT)
+		if (energy >= ALT_AMMO_USE_ALT)
 			return 2;
-		else if (energy >= AMMO2_USE)
+		else if (energy >= ALT_AMMO_USE)
 			return 1;
 		else
 			return 0;
@@ -131,7 +126,7 @@ class CyberGauntlets : UpgradeableWeapon {
 		weapon.selectionOrder 3000;
 		weapon.kickback 100;
 		weapon.slotNumber 1;
-		weapon.ammotype2 AMMO2;
+		weapon.ammotype2 ALT_AMMO;
 		weapon.ammoUse2 0;
 		inventory.pickupmessage "You got the CyberGauntlets";
 		obituary "%o got killed by %k's CyberGauntlets";
@@ -177,7 +172,7 @@ class CyberGauntlets : UpgradeableWeapon {
 			#### A 2 A_ReFire("left");
 			goto ready;
 		altfire:
-			#### A 0 A_JumpIfInventory(AMMO2, AMMO2_USE, "altfire2");
+			#### A 0 A_JumpIfInventory(ALT_AMMO, ALT_AMMO_USE, "altfire2");
 			goto ready;
 		altfire2:
 			#### B 4; // Ranged

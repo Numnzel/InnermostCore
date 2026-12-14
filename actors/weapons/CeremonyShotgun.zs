@@ -38,8 +38,6 @@ class CeremonyShotgun : UpgradeableWeapon {
 	int elecSpriteFrameTimer;
 	int elecFrame;
 	Harpoon harpoon;
-	WeaponResourceController WRCH;
-	WeaponResourceController WRCE;
 
 	static const name weaponSprites[] = {
 
@@ -65,16 +63,10 @@ class CeremonyShotgun : UpgradeableWeapon {
 
 	override void AttachToOwner(Actor other) {
 
-		WRCH = WeaponResourceController(other.FindInventory(ALT_AMMO_CONTROLLER));
-		WRCE = WeaponResourceController(other.FindInventory(ALT2_AMMO_CONTROLLER));
-
-		if (!WRCH)
-			WRCH = WeaponResourceController(other.GiveInventoryType(ALT_AMMO_CONTROLLER));
-
-		if (!WRCE)
-			WRCE = WeaponResourceController(other.GiveInventoryType(ALT2_AMMO_CONTROLLER));
-
 		Super.AttachToOwner(other);
+
+		AddWeaponResourceController(ALT_AMMO_CONTROLLER);
+		AddWeaponResourceController(ALT2_AMMO_CONTROLLER);
 	}
 
 	override void Tick() {
@@ -97,7 +89,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 		}
 
 		// Energy discharge
-		if (upgradeB2 && getAge() % 7 == 0 && owner.player.ReadyWeapon == self && WRCE.CheckAmount(ALT2_AMMO_USE))
+		if (upgradeB2 && getAge() % 7 == 0 && owner.player.ReadyWeapon == self && wrcontrollers[1].CheckAmount(ALT2_AMMO_USE))
 			TryEnergyDischarge();
 	}
 
@@ -126,7 +118,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 		if (overlay == OL_WP_ID) {
 
 			if (upgradeB2)
-				if (WRCE.CheckAmount(ALT2_AMMO_USE))
+				if (wrcontrollers[1].CheckAmount(ALT2_AMMO_USE))
 					spr = weaponSprites[3];
 				else
 					spr = weaponSprites[2];
@@ -147,15 +139,15 @@ class CeremonyShotgun : UpgradeableWeapon {
 		A_GunFlash();
 
 		if (invoker.upgradeB2)
-			invoker.WRCE.AddAmount(ALT2_AMMO_GAIN);
+			invoker.wrcontrollers[1].AddAmount(ALT2_AMMO_GAIN);
 
 		if (invoker.upgradeB1) {
 
-			invoker.WRCH.AddAmount(ALT_AMMO_GAIN, false);
+			invoker.wrcontrollers[0].AddAmount(ALT_AMMO_GAIN, false);
 
-			if (invoker.WRCH.CheckAmount(ALT_AMMO_USE)) {
+			if (invoker.wrcontrollers[0].CheckAmount(ALT_AMMO_USE)) {
 
-				invoker.WRCH.RemoveAmount(ALT_AMMO_USE, false);
+				invoker.wrcontrollers[0].RemoveAmount(ALT_AMMO_USE, false);
 				invoker.TwinFire(ALT_PROJECTILE, ALT_DIST, ALT_XOFFS, true);
 			}
 		}
@@ -175,7 +167,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 	action void A_SpawnMeteorSmoke() {
 
 		// Spawn smoke when enough heat to use twin meteors
-		if (invoker.upgradeB1 && invoker.getAge() % 7 == 0 && invoker.WRCH.GetAmount() + ALT_AMMO_GAIN >= ALT_AMMO_USE)
+		if (invoker.upgradeB1 && invoker.getAge() % 7 == 0 && invoker.wrcontrollers[0].GetAmount() + ALT_AMMO_GAIN >= ALT_AMMO_USE)
 			invoker.TwinFire(ALT_GFX, ALT_DIST, ALT_XOFFS/2, false);
 	}
 
@@ -233,7 +225,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 		actor discharge = Spawn(ALT2_PROJECTILE, closest.pos);
 
 		if (discharge)
-			WRCE.RemoveAmount(ALT2_AMMO_USE);
+			wrcontrollers[1].RemoveAmount(ALT2_AMMO_USE);
 	}
 
 	// Function to update weapon sprite frame
@@ -246,7 +238,7 @@ class CeremonyShotgun : UpgradeableWeapon {
 		if (!psp) return;
 
 		// Show electricity frames if we have enough energy
-		if (invoker.WRCE.GetAmount() >= ALT2_AMMO_USE) {
+		if (invoker.wrcontrollers[1].GetAmount() >= ALT2_AMMO_USE) {
 
 			if (invoker.elecSpriteFrameTimer == 0) {
 

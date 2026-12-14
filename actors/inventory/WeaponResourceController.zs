@@ -5,9 +5,10 @@ class WeaponResourceController : Inventory abstract {
 	int idleTime; // time needed without changes to start rate change
 	int rateTime; // time of rate change (speed of change)
 	int rateAmount; // amount of resource changed
+	UpgradeableWeapon linkedWeapon; // weapon linked to this WRC
 
-	private int timerIdle; // internal timer for starting resource change
-	private int timerRate; // internal timer for managing the change rate
+	protected int timerIdle; // internal timer for starting resource change
+	protected int timerRate; // internal timer for managing the change rate
 
 	override void DoEffect() {
 
@@ -16,17 +17,71 @@ class WeaponResourceController : Inventory abstract {
 		if (!owner) return;
 
 		// If too idle...
-		if (idleConditions &&
-			timerIdle++ >= idleTime &&
-			timerRate++ >= rateTime) {
+		if (CheckIdleConditions())
+			DoIdleEffects();
+		else
+			RestartTimer();
+	}
 
-			if (rateAmount < 0)
-				owner.A_TakeInventory(resource, rateAmount);
-			if (rateAmount > 0)
-				owner.A_GiveInventory(resource, rateAmount);
+	virtual bool CheckIdleConditions() {
 
+		return idleConditions;
+	}
+
+	virtual void DoIdleEffects() {
+
+		timerIdle++;
+		timerRate++;
+
+		if (timerIdle >= idleTime && timerRate >= rateTime) {
+
+			ChangeAmount(rateAmount, false);
 			timerRate = 0;
 		}
+	}
+
+	virtual void DoOnStart() {} // Override to do initializing actions
+
+	virtual int AddAmount(int amount, bool restart = true) {
+
+		if (!owner) return -99999;
+
+		int change = GetAmount();
+
+		owner.A_GiveInventory(resource, amount);
+
+		change = GetAmount() - change;
+
+		if (restart)
+			RestartTimer();
+
+		return change;
+	}
+
+	virtual int RemoveAmount(int amount, bool restart = true) {
+
+		if (!owner) return -99999;
+
+		int change = GetAmount();
+
+		owner.A_TakeInventory(resource, amount);
+
+		change -= GetAmount();
+
+		if (restart)
+			RestartTimer();
+
+		return change;
+	}
+
+	virtual int ChangeAmount(int amount, bool restart = true) {
+
+		if (amount < 0)
+			return RemoveAmount(amount, restart);
+		if (amount > 0)
+			return AddAmount(amount, restart);
+
+		return 0;
 	}
 
 	void RestartTimer() {
@@ -44,30 +99,6 @@ class WeaponResourceController : Inventory abstract {
 	bool CheckAmount(int amount) {
 
 		return (GetAmount() >= amount);
-	}
-
-	int AddAmount(int amount, bool restart = true) {
-
-		if (!owner) return -99999;
-
-		owner.A_GiveInventory(resource, amount);
-
-		if (restart)
-			RestartTimer();
-
-		return GetAmount();
-	}
-
-	int RemoveAmount(int amount, bool restart = true) {
-
-		if (!owner) return -99999;
-
-		owner.A_TakeInventory(resource, amount);
-
-		if (restart)
-			RestartTimer();
-
-		return GetAmount();
 	}
 
 	default {

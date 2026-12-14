@@ -19,6 +19,7 @@ class UpgradeableWeapon : weapon abstract {
 	name upgrades[5];
 	bool discovered;
 	int spriteRLoffs;
+	Array<WeaponResourceController> wrcontrollers;
 
 	override void AttachToOwner(Actor other) {
 
@@ -29,6 +30,19 @@ class UpgradeableWeapon : weapon abstract {
 		upgradeB1 = other.CountInv(upgrades[2]);
 		upgradeB2 = other.CountInv(upgrades[3]);
 		upgradeDuo = other.CountInv(upgrades[4]);
+	}
+
+	virtual void AddWeaponResourceController(name className) {
+
+		WeaponResourceController wrc = WeaponResourceController(owner.FindInventory(className));
+
+		if (!wrc)
+			wrc = WeaponResourceController(owner.GiveInventoryType(className));
+
+		wrc.linkedWeapon = self;
+		wrc.DoOnStart();
+
+		wrcontrollers.Push(wrc);
 	}
 
 	// Function to draw alternative overlay. Typically called from weapon states.
