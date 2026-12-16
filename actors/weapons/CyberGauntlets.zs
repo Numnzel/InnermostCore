@@ -9,7 +9,7 @@ class CyberGauntlets : UpgradeableWeapon {
 	const DMG1_MAX = 12;
 	const DMG1_MULT = 2;
 	const UPG_B2_VAL = 5; // Blood armor generation amount
-	const UPG_A1_VAL = 240; // Energy capacity upgrade
+	const UPG_A1_VAL = 40; // Energy capacity upgrade
 	const SFX_FIRE = "*fist";
 
 	static const name weaponSprites[] = {
@@ -35,8 +35,8 @@ class CyberGauntlets : UpgradeableWeapon {
 
 		AddWeaponResourceController(ALT_AMMO_CONTROLLER);
 
-		if (upgradeA1 && GetAmmoCapacity(ALT_AMMO) < UPG_A1_VAL)
-			SetAmmoCapacity(ALT_AMMO, UPG_A1_VAL);
+		if (Ammo2)
+			Ammo2.MaxAmount = upgradeA1 ? 200 + UPG_A1_VAL : 200;
 	}
 
 	// Logic by which update the weapon sprites

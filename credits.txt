@@ -43,9 +43,20 @@ Please contact me if you find any error in this list.
 			Woven Brushed Steel.
 		Soran Mohammadi:
 			Gold.
+		James Middleton:
+			Metal Edge Wear Dull Red.
+		Nick Kotik:
+			Procedural Wood.
+
+*** Sounds:
+
+	Weapon sounds:
+		ID Software:
+			leverShotgunLoad.ogg (part of DSSHOTGN)
+			leverShotgunShot.ogg (part of DSSHOTGN)
 
 *** Software used:
-    Fedora Linux OS, UZDoom, Slade, Blender
+    Fedora Linux OS, UZDoom, Slade, Blender, SourceGit, Audacity
 
 *** AI usage:
     There is no AI-made content in the project.

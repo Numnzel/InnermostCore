@@ -3,6 +3,7 @@ version "5.0.0"
 #include "actors/ammo/CGEnergy.zs"
 #include "actors/ammo/CSEnergy.zs"
 #include "actors/ammo/CSHeat.zs"
+#include "actors/ammo/InternalShell.zs"
 
 #include "actors/inventory/BloodArmor.zs"
 #include "actors/inventory/WeaponResourceController.zs"
@@ -10,6 +11,7 @@ version "5.0.0"
 #include "actors/inventory/WRCCGEnergy.zs"
 #include "actors/inventory/WRCCSEnergy.zs"
 #include "actors/inventory/WRCCSHeat.zs"
+#include "actors/inventory/WRCLSInternalShell.zs"
 
 #include "actors/other/Constants.zs"
 #include "actors/other/MeteorSmoke.zs"
@@ -26,6 +28,7 @@ version "5.0.0"
 #include "actors/projectiles/EnergyDischargeSpawner.zs"
 
 #include "actors/weapons/CeremonyShotgun.zs"
+#include "actors/weapons/LeverShotgun.zs"
 #include "actors/weapons/CyberGauntlets.zs"
 #include "actors/weapons/UpgradeableWeapon.zs"
 

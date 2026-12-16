@@ -18,3 +18,9 @@ class CSUpgradeA2 : WeaponUpgrade {}
 class CSUpgradeB1 : WeaponUpgrade {}
 class CSUpgradeB2 : WeaponUpgrade {}
 class CSUpgradeDuo : WeaponUpgrade {}
+
+class LSUpgradeA1 : WeaponUpgrade {}
+class LSUpgradeA2 : WeaponUpgrade {}
+class LSUpgradeB1 : WeaponUpgrade {}
+class LSUpgradeB2 : WeaponUpgrade {}
+class LSUpgradeDuo : WeaponUpgrade {}

@@ -1,0 +1,12 @@
+
+// #### Weapons ####
+
+// # - Generic sounds
+
+// 3 - Lever Shotgun
+
+InnermostC/Weapon/LSShot 					"sounds/weapons/leverShotgun/leverShotgunShot.ogg"
+$Volume InnermostC/Weapon/LSShot			1.0
+
+InnermostC/Weapon/LSLoad 					"sounds/weapons/leverShotgun/leverShotgunLoad.ogg"
+$Volume InnermostC/Weapon/LSLoad			1.0

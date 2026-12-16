@@ -21,6 +21,12 @@ class WeaponResourceController : Inventory abstract {
 			DoIdleEffects();
 		else
 			RestartTimer();
+
+		if (!linkedWeapon) {
+
+			A_TakeInventory(resource);
+			Destroy();
+		}
 	}
 
 	virtual bool CheckIdleConditions() {
